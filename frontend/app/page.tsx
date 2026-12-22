@@ -38,7 +38,7 @@ export default function Home() {
   const chartData = data
     .filter(x => x.pendapatan_ribu_rupiah != null)
     .sort((a, b) => b.pendapatan_ribu_rupiah - a.pendapatan_ribu_rupiah)
-    .slice(0, 15)
+    .slice(0, 25)
     .map(x => ({
       desa: x.desa,
       pendapatan: x.pendapatan_ribu_rupiah
@@ -100,7 +100,7 @@ export default function Home() {
 
         <div className="rounded-2xl bg-white p-6 shadow-sm">
           <h3 className="mb-2 text-lg font-bold text-slate-800">
-            15 Desa dengan Pendapatan Tertinggi
+            25 Desa dengan Pendapatan Tertinggi
           </h3>
           <p className="mb-6 text-sm text-slate-500">
             Perbandingan pendapatan tahun {year}
