@@ -110,7 +110,7 @@ export default function Home() {
           {error && <p className="text-red-600">{error}</p>}
 
           {!loading && !error && (
-            <div className="h-[450px] w-full">
+            <div className="h-[900px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={chartData}
@@ -122,7 +122,8 @@ export default function Home() {
                   <YAxis
                     type="category"
                     dataKey="desa"
-                    width={100}
+                    width={130}
+		                interval={0}
                     tick={{ fontSize: 12 }}
                   />
                   <Tooltip formatter={value => format(Number(value))} />
