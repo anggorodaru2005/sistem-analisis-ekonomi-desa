@@ -10,6 +10,7 @@ const menus = [
   { name: "Profil Desa", path: "/profil" },
   { name: "Clustering", path: "/clustering" },
   { name: "Insight", path: "/insight" },
+  { name: "AI Economic Analyst", path: "/ai" },
   { name: "Data", path: "/data" },
 ];
 

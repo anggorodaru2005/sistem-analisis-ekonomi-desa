@@ -17,6 +17,7 @@ const titles: Record<string, string> = {
   profil: "Profil Desa",
   clustering: "Clustering Desa",
   insight: "Insight & Rekomendasi",
+  ai: "AI Economic Analyst",
   data: "Data & Export",
 };
 
@@ -58,52 +59,53 @@ function SectionContent() {
     return response.json();
   } 
 
-  useEffect(() => {
-    let active = true;
+useEffect(() => {
+let active = true;
 
-    async function load() {
-      setLoading(true);
-      setError("");
+async function load() {
+setLoading(true);
+setError("");
 
-      try {
-        if (section === "ranking") {
-          const result = await getJSON(`/ranking?year=${year}`);
-          if (active) setData(result);
-        } else if (section === "historis") {
-          const result = await getJSON("/historical?year_from=2021&year_to=2025");
-          if (active) setData(result);
-        } else if (section === "profil" || section === "data") {
-          const result = await getJSON("/profile");
-          if (active) {
-            setData(result);
-            if (section === "profil" && result.length) {
-              setSelectedVillage((old: string) => old || result[0].desa);
-            }
-          }
-        } else if (section === "clustering") {
-          const result = await getJSON(`/cluster?k=${clusterK}`);
-          if (active) setClusterData(result);
-        } else if (section === "insight") {
-          const result = await getJSON("/insights");
-          if (active) setInsight(result);
-        }
-      } catch (err) {
-        if (active) setError(
-          err instanceof Error ? err.message : "Gagal mengambil data."
-        );
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
+try {
+if (section === "ranking") {
+const result = await getJSON(`/ranking?year=${year}`);
+if (active) setData(result);
+} else if (section === "historis") {
+const result = await getJSON("/historical?year_from=2021&year_to=2025");
+if (active) setData(result);
+} else if (section === "profil" || section === "data") {
+const result = await getJSON("/profile");
+if (active) {
+setData(result);
+if (section === "profil" && result.length) {
+setSelectedVillage((old: string) => old || result[0].desa);
+}
+}
+} else if (section === "clustering") {
+const result = await getJSON(`/cluster?k=${clusterK}`);
+if (active) setClusterData(result);
+} else if (section === "insight" || section === "ai") {
+const result = await getJSON("/insights");
+if (active) setInsight(result);
+}
+} catch (err) {
+if (active) setError(
+err instanceof Error ? err.message : "Gagal mengambil data."
+);
+} finally {
+if (active) setLoading(false);
+}
+} 
 
-    load();
-    return () => { active = false; };
-  }, [section, year, clusterK]);
 
-  useEffect(() => {
-    if (section !== "profil" || !selectedVillage) return;
+load();
+return () => { active = false; };
+}, [section, year, clusterK]);
 
-    let active = true;
+useEffect(() => {
+  if (section !== "profil" || !selectedVillage) return;
+
+  let active = true;
 
     getJSON(`/village/${encodeURIComponent(selectedVillage)}`)
       .then(result => {
@@ -187,7 +189,8 @@ function SectionContent() {
 
         {!loading && !error && section === "ranking" && (
           <>
-            <div className={card}>
+            
+	      <div className={card}>
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <h2 className={heading}>Peringkat Pendapatan Desa</h2>
@@ -429,8 +432,25 @@ function SectionContent() {
           </>
         )}
 
-        {!loading && !error && section === "insight" && insight && (
-          <>
+        {!loading && !error && (section === "insight" || section === "ai") && insight && (
+          <> 
+	    {section === "ai" && (
+  <div className="rounded-2xl border border-cyan-800 bg-gradient-to-br from-slate-900 to-cyan-950 p-6">
+    <h2 className="text-2xl font-bold text-cyan-300">
+      CERME AI ECONOMIC ANALYST
+    </h2>
+    <p className="mt-3 text-sm text-slate-300">
+      Desa {insight.transfer_high?.desa || "-"} memiliki porsi
+      pendapatan transfer tertinggi sebesar{" "}
+      {percent(insight.transfer_high?.value)}.
+      Desa {insight.pad_low?.desa || "-"} memiliki porsi PAD
+      terendah sebesar {percent(insight.pad_low?.value)}.
+    </p>
+    <p className="mt-4 text-xs text-cyan-200">
+      Mode analisis otomatis berbasis indikator ekonomi.
+    </p>
+  </div>
+)}
             <div className="grid gap-4 md:grid-cols-2">
               <div className={card}>
                 <p className={muted}>Ketergantungan transfer tertinggi</p>
