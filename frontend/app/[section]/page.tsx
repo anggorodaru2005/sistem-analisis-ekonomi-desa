@@ -1,5 +1,7 @@
 "use client";
 
+import { Suspense } from "react";
+
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import {
@@ -35,7 +37,7 @@ const percent = (value: number | null | undefined) =>
 
 type Row = Record<string, any>;
 
-export default function SectionPage() {
+function SectionContent() {
   const params = useParams();
   const section = String(params.section || "");
   const title = titles[section] || "Halaman tidak ditemukan";
@@ -54,7 +56,7 @@ export default function SectionPage() {
     const response = await fetch(`${API}${path}`);
     if (!response.ok) throw new Error(`API gagal (${response.status})`);
     return response.json();
-  }
+  } 
 
   useEffect(() => {
     let active = true;
@@ -306,7 +308,12 @@ export default function SectionPage() {
                 onChange={e => setSelectedVillage(e.target.value)}
                 className="mt-4 w-full rounded-lg border border-slate-700 bg-slate-800 p-3 md:w-96"
               >
-                {data.map(r => <option key={r.desa} value={r.desa}>{r.desa}</option>)}
+{Array.from(new Set(data.map(r => r.desa))).map(desa => (
+  <option key={desa} value={desa}>
+    {desa}
+  </option>
+))}
+
               </select>
             </div>
 
@@ -506,5 +513,13 @@ export default function SectionPage() {
         </footer>
       </div>
     </main>
+  );
+}
+
+export default function SectionPage() {
+  return (
+    <Suspense fallback={<div className="p-6">Memuat halaman...</div>}>
+      <SectionContent />
+    </Suspense>
   );
 }

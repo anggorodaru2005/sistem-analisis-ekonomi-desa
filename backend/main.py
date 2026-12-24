@@ -114,33 +114,71 @@ def cluster(k: int = 3):
     }
 
 @app.get("/api/insights")
+
+
+@app.get("/api/insights")
 def insights():
     d = ratios()
+
+    # Bersihkan nilai NaN dan infinity agar aman untuk JSON
+    d = d.replace([np.inf, -np.inf], np.nan)
+
     transfer_valid = d.dropna(subset=["porsi_transfer"])
     pad_valid = d.dropna(subset=["porsi_pad"])
-    t = transfer_valid.loc[transfer_valid.porsi_transfer.idxmax()] if not transfer_valid.empty else None
-    p = pad_valid.loc[pad_valid.porsi_pad.idxmin()] if not pad_valid.empty else None
+
+    t = (
+        transfer_valid.loc[transfer_valid["porsi_transfer"].idxmax()]
+        if not transfer_valid.empty else None
+    )
+    p = (
+        pad_valid.loc[pad_valid["porsi_pad"].idxmin()]
+        if not pad_valid.empty else None
+    )
+
     recommendations = []
+
     for _, r in d.iterrows():
         items = []
-        if pd.notna(r.porsi_pad) and r.porsi_pad < 15:
-            items.append("Perkuat unit usaha desa dan optimalkan aset yang sudah produktif.")
-        if pd.notna(r.porsi_transfer) and r.porsi_transfer >= 80:
-            items.append("Susun strategi diversifikasi pendapatan agar sumber ekonomi lebih beragam.")
-        if pd.notna(r.porsi_modal) and r.porsi_modal >= 50:
-            items.append("Evaluasi manfaat dan pemeliharaan aset dari belanja modal.")
+
+        if pd.notna(r["porsi_pad"]) and r["porsi_pad"] < 15:
+            items.append(
+                "Perkuat unit usaha desa dan optimalkan aset yang sudah produktif."
+            )
+
+        if pd.notna(r["porsi_transfer"]) and r["porsi_transfer"] >= 80:
+            items.append(
+                "Susun strategi diversifikasi pendapatan agar sumber ekonomi lebih beragam."
+            )
+
+        if pd.notna(r["porsi_modal"]) and r["porsi_modal"] >= 50:
+            items.append(
+                "Evaluasi manfaat dan pemeliharaan aset dari belanja modal."
+            )
+
         if not items:
-            items.append("Pertahankan pengelolaan pendapatan dan evaluasi potensi usaha desa secara berkala.")
+            items.append(
+                "Pertahankan pengelolaan pendapatan dan evaluasi potensi usaha desa secara berkala."
+            )
+
         recommendations.append({
-            "desa": r.desa,
-            "porsi_pad": r.porsi_pad,
-            "porsi_transfer": r.porsi_transfer,
-            "porsi_modal": r.porsi_modal,
+            "desa": str(r["desa"]),
+            "porsi_pad": float(r["porsi_pad"]) if pd.notna(r["porsi_pad"]) else None,
+            "porsi_transfer": float(r["porsi_transfer"]) if pd.notna(r["porsi_transfer"]) else None,
+            "porsi_modal": float(r["porsi_modal"]) if pd.notna(r["porsi_modal"]) else None,
             "rekomendasi": items,
         })
+
     return {
-        "transfer_high": {"desa": t.desa, "value": float(t.porsi_transfer)} if t is not None else None,
-        "pad_low": {"desa": p.desa, "value": float(p.porsi_pad)} if p is not None else None,
+        "transfer_high": {
+            "desa": str(t["desa"]),
+            "value": float(t["porsi_transfer"])
+        } if t is not None else None,
+
+        "pad_low": {
+            "desa": str(p["desa"]),
+            "value": float(p["porsi_pad"])
+        } if p is not None else None,
+
         "recommendations": recommendations,
     }
 
